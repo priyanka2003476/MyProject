@@ -1,0 +1,64 @@
+﻿@page "/edit-employee/{id:int}"
+@using HRMS.BlazorUI1.Components.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject EmployeeService EmployeeService
+@inject NavigationManager Nav
+
+<h3>Edit Employee</h3>
+
+@if (employee == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="employee" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>First Name</label>
+            <InputText class="form-control" @bind-Value="employee.FirstName" />
+        </div>
+
+        <div class="mb-3">
+            <label>Last Name</label>
+            <InputText class="form-control" @bind-Value="employee.LastName" />
+        </div>
+
+        <div class="mb-3">
+            <label>Email</label>
+            <InputText class="form-control" @bind-Value="employee.Email" />
+        </div>
+
+        <div class="mb-3">
+            <label>Phone</label>
+            <InputText class="form-control" @bind-Value="employee.PhoneNumber" />
+        </div>
+
+        <button class="btn btn-warning">Update</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    EmployeeDto employee;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employee = await EmployeeService.GetEmployeeById(id);
+    }
+
+    async Task HandleSubmit()
+    {
+        await EmployeeService.UpdateEmployee(employee);
+        Nav.NavigateTo("/employees");
+    }
+
+    void Cancel()
+    {
+        Nav.NavigateTo("/employees");
+    }
+}

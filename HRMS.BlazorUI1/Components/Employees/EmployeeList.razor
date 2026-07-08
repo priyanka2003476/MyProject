@@ -1,0 +1,77 @@
+﻿@page "/employees"
+@using HRMS.BlazorUI1.Components.Models
+@inject EmployeeService EmployeeService
+@inject NavigationManager Nav
+
+<h3>Employee List</h3>
+
+<button class="btn btn-primary mb-3" @onclick="AddEmployee">Add Employee</button>
+
+@if (employees == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var emp in employees)
+            {
+                <tr>
+                    <td>@emp.EmployeeId</td>
+                    <td>@emp.FirstName @emp.LastName</td>
+                    <td>@emp.Email</td>
+                    <td>@emp.DepartmentId</td>
+                    <td>@emp.Status</td>
+
+                    <td>
+                        <button class="btn btn-info btn-sm" @onclick="() => View(emp.EmployeeId)">View</button>
+                        <button class="btn btn-warning btn-sm" @onclick="() => Edit(emp.EmployeeId)">Edit</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Delete(emp.EmployeeId)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<EmployeeDto> employees;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employees = await EmployeeService.GetEmployees();
+    }
+
+    void AddEmployee()
+    {
+        Nav.NavigateTo("/create-employee");
+    }
+
+    void Edit(int id)
+    {
+        Nav.NavigateTo($"/edit-employee/{id}");
+    }
+
+    void View(int id)
+    {
+        Nav.NavigateTo($"/employee-details/{id}");
+    }
+
+    async Task Delete(int id)
+    {
+        await EmployeeService.DeleteEmployee(id);
+        employees = await EmployeeService.GetEmployees();
+    }
+}

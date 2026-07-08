@@ -1,0 +1,84 @@
+﻿@inherits LayoutComponentBase
+
+<div class="main-layout">
+
+    <!-- FULL TOP HEADER -->
+    <header style="
+        height:70px;
+
+        background:
+        linear-gradient(90deg,#071b52,#2e026d,#4c1d95);
+
+        display:flex;
+        justify-content:center;
+        align-items:center;
+
+        color:white;
+
+        font-size:22px;
+        font-weight:700;
+
+        letter-spacing:1px;
+
+        box-shadow:
+        0 6px 18px rgba(76,29,149,0.30);
+
+        position:fixed;
+
+        top:0;
+        left:0;
+        right:0;
+
+        z-index:1000;
+        ">
+
+        NEXORA
+
+    </header>
+
+    <!-- BODY -->
+    <div class="page"
+         style="
+        margin-top:70px;
+        ">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+
+            <NavMenu />
+
+        </div>
+
+        <!-- MAIN -->
+        <main>
+
+            <article class="content px-4">
+
+                @Body
+
+            </article>
+
+        </main>
+
+    </div>
+
+</div>
+
+<RadzenNotification />
+<RadzenDialog />
+<RadzenTooltip />
+<RadzenContextMenu />
+
+<div id="blazor-error-ui" data-nosnippet>
+
+    An unhandled error has occurred.
+
+    <a href="." class="reload">
+        Reload
+    </a>
+
+    <span class="dismiss">
+        🗙
+    </span>
+
+</div>

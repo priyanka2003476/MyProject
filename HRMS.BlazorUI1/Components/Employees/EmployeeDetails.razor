@@ -1,0 +1,40 @@
+﻿@page "/employee-details/{id:int}"
+@using HRMS.BlazorUI1.Components.Models
+@inject EmployeeService EmployeeService
+@inject NavigationManager Nav
+
+<h3>Employee Details</h3>
+
+@if (employee == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="card p-3">
+        <p><b>ID:</b> @employee.EmployeeId</p>
+        <p><b>Name:</b> @employee.FirstName @employee.LastName</p>
+        <p><b>Email:</b> @employee.Email</p>
+        <p><b>Phone:</b> @employee.PhoneNumber</p>
+        <p><b>Department:</b> @employee.DepartmentId</p>
+        <p><b>Status:</b> @employee.Status</p>
+    </div>
+
+    <button class="btn btn-secondary mt-3" @onclick="Back">Back</button>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    EmployeeDto employee;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employee = await EmployeeService.GetEmployeeById(id);
+    }
+
+    void Back()
+    {
+        Nav.NavigateTo("/employees");
+    }
+}

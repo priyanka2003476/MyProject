@@ -1,0 +1,335 @@
+﻿@namespace HRMS.BlazorUI2.Components.Pages.Employees.Dialogs
+
+@using HRMS.BlazorUI2.Models
+@using HRMS.BlazorUI2.Services
+@using Radzen
+@using System.ComponentModel.DataAnnotations
+
+@inject EmployeeService EmployeeService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<div style="
+    padding:15px;
+    background:#faf7ff;
+    border-radius:24px;
+    ">
+
+    <RadzenCard Style="
+        width:100%;
+        padding:40px;
+        border-radius:26px;
+        background:white;
+
+        box-shadow:
+        0 25px 60px rgba(91,33,182,0.18),
+        0 10px 25px rgba(0,0,0,0.08);
+
+        border:1px solid #ede9fe;
+        ">
+
+        <!-- HEADER -->
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:35px;
+            ">
+
+            <div>
+
+                <h2 style="
+                    color:#4c1d95;
+                    font-weight:800;
+                    margin-bottom:8px;
+                    font-size:34px;
+                    ">
+
+                    Edit Employee
+
+                </h2>
+
+                <p style="
+                    color:#6b7280;
+                    margin:0;
+                    font-size:16px;
+                    ">
+
+                    Update employee information professionally
+
+                </p>
+
+            </div>
+
+
+
+        </div>
+
+        <!-- FORM -->
+        <EditForm Model="@employee"
+                  OnValidSubmit="UpdateEmployee">
+
+            <DataAnnotationsValidator />
+
+            <ValidationSummary />
+
+            <div class="row">
+
+                <!-- FIRST NAME -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        First Name
+                    </label>
+
+                    <InputText class="form-control custom-input"
+                               @bind-Value="employee.FirstName" />
+
+                    <ValidationMessage For="@(() => employee.FirstName)" />
+
+                </div>
+
+                <!-- LAST NAME -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Last Name
+                    </label>
+
+                    <InputText class="form-control custom-input"
+                               @bind-Value="employee.LastName" />
+
+                    <ValidationMessage For="@(() => employee.LastName)" />
+
+                </div>
+
+                <!-- EMAIL -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Email Address
+                    </label>
+
+                    <InputText class="form-control custom-input"
+                               @bind-Value="employee.Email" />
+
+                    <ValidationMessage For="@(() => employee.Email)" />
+
+                </div>
+
+                <!-- PHONE -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Phone Number
+                    </label>
+
+                    <InputText class="form-control custom-input"
+                               @bind-Value="employee.PhoneNumber" />
+
+                    <ValidationMessage For="@(() => employee.PhoneNumber)" />
+
+                </div>
+
+                <!-- DOB -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Date Of Birth
+                    </label>
+
+                    <InputDate class="form-control custom-input"
+                               @bind-Value="employee.DateOfBirth" />
+
+                </div>
+
+                <!-- JOIN DATE -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Join Date
+                    </label>
+
+                    <InputDate class="form-control custom-input"
+                               @bind-Value="employee.JoinDate" />
+
+                </div>
+
+                <!-- DEPARTMENT -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Department Id
+                    </label>
+
+                    <InputNumber class="form-control custom-input"
+                                 @bind-Value="employee.DepartmentId" />
+
+                    <ValidationMessage For="@(() => employee.DepartmentId)" />
+
+                </div>
+
+                <!-- STATUS -->
+                <div class="col-md-6 mb-4">
+
+                    <label class="form-label fw-bold">
+                        Employee Status
+                    </label>
+
+                    <InputText class="form-control custom-input"
+                               @bind-Value="employee.Status" />
+
+                    <ValidationMessage For="@(() => employee.Status)" />
+
+                </div>
+
+            </div>
+
+            <!-- BUTTONS -->
+            <div style="
+                display:flex;
+                justify-content:flex-end;
+                gap:16px;
+                margin-top:30px;
+                ">
+
+                <!-- CANCEL -->
+                <RadzenButton Text="Cancel"
+                              Click="@Cancel"
+                              ButtonStyle="ButtonStyle.Light"
+                              Style="
+                border-radius:12px;
+                padding:10px 22px;
+                font-weight:700;
+                " />
+
+                <!-- UPDATE -->
+                <RadzenButton Text="Update Employee"
+                              Icon="save"
+                              ButtonType="ButtonType.Submit"
+                              IsBusy="@isLoading"
+                              BusyText="Updating..."
+                              Style="
+                background:linear-gradient(135deg,#6d28d9,#8b5cf6);
+
+                color:white;
+                border:none;
+
+                border-radius:14px;
+
+                padding:12px 24px;
+
+                font-weight:700;
+
+                box-shadow:
+                0 12px 24px rgba(109,40,217,0.25);
+                " />
+
+            </div>
+
+        </EditForm>
+
+    </RadzenCard>
+
+</div>
+
+<style>
+
+    .custom-input {
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid #ddd6fe;
+        padding-left: 14px;
+        font-size: 15px;
+        transition: 0.3s ease;
+    }
+
+        .custom-input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 4px rgba(124,58,237,0.12);
+        }
+
+</style>
+
+@code {
+
+    [Parameter]
+    public int EmployeeId { get; set; }
+
+    private EmployeeDto employee = new();
+
+    private bool isLoading = false;
+
+    // LOAD EMPLOYEE
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var data = await EmployeeService.GetEmployeeById(EmployeeId);
+
+            if (data != null)
+            {
+                employee = data;
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(
+                NotificationSeverity.Error,
+                "Error",
+                ex.Message
+            );
+        }
+    }
+
+    // UPDATE EMPLOYEE
+    private async Task UpdateEmployee()
+    {
+        try
+        {
+            isLoading = true;
+
+            // IMPORTANT
+            employee.EmployeeId = EmployeeId;
+
+            var success = await EmployeeService.UpdateEmployee(EmployeeId, employee);
+
+            isLoading = false;
+
+            if (success)
+            {
+                NotificationService.Notify(
+                    NotificationSeverity.Success,
+                    "Success",
+                    "Employee Updated Successfully"
+                );
+
+                DialogService.Close(true);
+            }
+            else
+            {
+                NotificationService.Notify(
+                    NotificationSeverity.Error,
+                    "Error",
+                    "Failed To Update Employee"
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            isLoading = false;
+
+            NotificationService.Notify(
+                NotificationSeverity.Error,
+                "Exception",
+                ex.Message
+            );
+        }
+    }
+
+    // CANCEL
+    private void Cancel()
+    {
+        DialogService.Close();
+    }
+}

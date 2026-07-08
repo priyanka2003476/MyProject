@@ -1,0 +1,331 @@
+﻿@page "/dashboard"
+
+@using HRMS.BlazorUI2.Models
+@using HRMS.BlazorUI2.Services
+
+@inject DashboardService DashboardService
+
+<RadzenRow AlignItems="AlignItems.Center"
+           Style="margin-bottom:25px;">
+
+    <RadzenColumn Size="6">
+
+        <h3 style="font-weight:700;">
+            Dashboard
+        </h3>
+
+        <p>
+            Showing analytics for
+            <strong>
+                @dashboard.MonthName
+                @dashboard.SelectedYear
+            </strong>
+        </p>
+
+        <p style="color:gray;">
+            Last Updated:
+            @DateTime.Now.ToString("dd MMM yyyy hh:mm tt")
+        </p>
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="2">
+
+        <RadzenDropDown Data="@months"
+                        @bind-Value="selectedMonth"
+                        Style="width:100%;" />
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="2">
+
+        <RadzenDropDown Data="@years"
+                        @bind-Value="selectedYear"
+                        Style="width:100%;" />
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="2">
+
+        <RadzenButton Text="Apply"
+                      Click="@LoadDashboard"
+                      Style="width:100%;" />
+
+    </RadzenColumn>
+
+</RadzenRow>
+
+<!-- DASHBOARD CARDS -->
+
+<RadzenRow Gap="20px">
+
+    <RadzenColumn Size="3">
+
+        <RadzenCard Style="
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+            <h4>Total Employees</h4>
+
+            <h2>@dashboard.TotalEmployees</h2>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="3">
+
+        <RadzenCard Style="
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+            <h4>Present Employees</h4>
+
+            <h2>@dashboard.PresentEmployees</h2>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="3">
+
+        <RadzenCard Style="
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+            <h4>Absent Employees</h4>
+
+            <h2>@dashboard.AbsentEmployees</h2>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+    <RadzenColumn Size="3">
+
+        <RadzenCard Style="
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+            <h4>WFH Employees</h4>
+
+            <h2>@dashboard.WFHEmployees</h2>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+</RadzenRow>
+
+<RadzenRow Style="margin-top:20px;">
+
+    <RadzenColumn Size="3">
+
+        <RadzenCard Style="
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+            <h4>Leave Employees</h4>
+
+            <h2>@dashboard.LeaveEmployees</h2>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+</RadzenRow>
+
+
+
+<RadzenColumn Size="6">
+
+    <RadzenCard Style="
+        padding:30px;
+        border-radius:20px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.08);">
+
+        <h4 style="
+            margin-bottom:20px;
+            font-weight:700;">
+            Department Distribution
+        </h4>
+
+        <RadzenChart Style="height:600px;">
+
+            <RadzenColumnSeries Data="@departmentData"
+                                CategoryProperty="DepartmentName"
+                                ValueProperty="EmployeeCount">
+
+            </RadzenColumnSeries>
+
+        </RadzenChart>
+
+    </RadzenCard>
+
+</RadzenColumn>
+
+<RadzenColumn Size="3">
+
+    <RadzenCard Style="
+        padding:25px;
+        border-radius:18px;
+        box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+        <h4>Attendance Rate</h4>
+
+        <h2>
+            @AttendanceRate.ToString("0.00")%
+        </h2>
+
+    </RadzenCard>
+
+</RadzenColumn>
+
+<!-- CHART SECTION -->
+
+<RadzenRow Style="margin-top:30px;">
+
+    <RadzenColumn Size="12">
+
+        <RadzenCard Style="
+            padding:30px;
+            border-radius:20px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.08);">
+
+            <h4 style="
+                margin-bottom:20px;
+                font-weight:700;">
+                Attendance Overview
+            </h4>
+
+            <RadzenChart>
+
+                <RadzenPieSeries Data="@attendanceData"
+                                 Title="Attendance"
+                                 CategoryProperty="Category"
+                                 ValueProperty="Value">
+
+                </RadzenPieSeries>
+
+            </RadzenChart>
+
+        </RadzenCard>
+
+    </RadzenColumn>
+
+</RadzenRow>
+
+@code {
+
+    // Dashboard Data
+
+    private DashboardDto dashboard =
+        new();
+
+    // Selected Filters
+
+    private int selectedMonth =
+        DateTime.Now.Month;
+
+    private int selectedYear =
+        DateTime.Now.Year;
+
+    // Dropdown Data
+
+    private List<int> months =
+        Enumerable.Range(1, 12)
+            .ToList();
+
+    private List<int> years =
+        Enumerable.Range(2026, 10)
+            .ToList();
+
+    //department-wise attendance data (for future use)
+    private List<DepartmentChartDto>
+departmentData = new();
+
+    // Chart Data
+
+    private List<ChartData> attendanceData =
+        new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboard();
+    }
+
+
+    //attendance rate calculation
+    private double AttendanceRate =>
+    dashboard.TotalEmployees == 0
+        ? 0
+        : (dashboard.PresentEmployees * 100.0)
+            / dashboard.TotalEmployees;
+
+    private async Task LoadDashboard()
+    {
+        var result =
+            await DashboardService
+                .GetDashboardData(
+                    selectedMonth,
+                    selectedYear);
+
+        if (result == null)
+            return;
+
+        dashboard = result;
+
+        attendanceData = new List<ChartData>
+    {
+        new ChartData
+        {
+            Category = "Present",
+            Value = dashboard.PresentEmployees
+        },
+
+        new ChartData
+        {
+            Category = "Absent",
+            Value = dashboard.AbsentEmployees
+        },
+
+        new ChartData
+        {
+            Category = "Leave",
+            Value = dashboard.LeaveEmployees
+        },
+
+        new ChartData
+        {
+            Category = "WFH",
+            Value = dashboard.WFHEmployees
+        }
+    };
+
+        // Load Department Distribution
+
+        var departmentResult =
+            await DashboardService
+                .GetDepartmentDistribution();
+
+        if (departmentResult != null)
+        {
+            departmentData =
+                departmentResult;
+        }
+    }
+
+
+    public class ChartData
+    {
+        public string Category { get; set; } =
+            string.Empty;
+
+        public double Value { get; set; }
+    }
+}

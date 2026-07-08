@@ -1,0 +1,70 @@
+﻿@page "/create-employee"
+@using HRMS.BlazorUI1.Components.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject EmployeeService EmployeeService
+@inject NavigationManager Nav
+
+<h3>Create Employee</h3>
+
+<EditForm Model="employee" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>First Name</label>
+        <InputText class="form-control" @bind-Value="employee.FirstName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Last Name</label>
+        <InputText class="form-control" @bind-Value="employee.LastName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <InputText class="form-control" @bind-Value="employee.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label>Phone</label>
+        <InputText class="form-control" @bind-Value="employee.PhoneNumber" />
+    </div>
+
+    <div class="mb-3">
+        <label>Date of Birth</label>
+        <InputDate class="form-control" @bind-Value="employee.DateOfBirth" />
+    </div>
+
+    <div class="mb-3">
+        <label>Join Date</label>
+        <InputDate class="form-control" @bind-Value="employee.JoinDate" />
+    </div>
+
+    <div class="mb-3">
+        <label>Department</label>
+        <InputNumber class="form-control" @bind-Value="employee.DepartmentId" />
+    </div>
+
+    <div class="mb-3">
+        <label>Status</label>
+        <InputText class="form-control" @bind-Value="employee.Status" />
+    </div>
+
+    <button class="btn btn-success">Save</button>
+    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+</EditForm>
+
+@code {
+    EmployeeDto employee = new();
+
+    async Task HandleSubmit()
+    {
+        await EmployeeService.CreateEmployee(employee);
+        Nav.NavigateTo("/employees");
+    }
+
+    void Cancel()
+    {
+        Nav.NavigateTo("/employees");
+    }
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HRMS.API/HRMS.API.csproj" />
+  <Project Path="HRMS.Application/HRMS.Application.csproj" />
+  <Project Path="HRMS.BlazorUI2/HRMS.BlazorUI2.csproj" Id="62b1683f-e764-4cc9-a9cc-b43abec4aaea" />
+  <Project Path="HRMS.Domain/HRMS.Domain.csproj" />
+  <Project Path="HRMS.Infrastructure/HRMS.Infrastructure.csproj" />
+</Solution>
